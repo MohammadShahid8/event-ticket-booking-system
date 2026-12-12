@@ -13,6 +13,8 @@ import jakarta.validation.constraints.Future;
 import com.incubyte.eventbooking.enums.EventStatus;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "events")
@@ -29,18 +31,21 @@ public class Event {
     private String eventCode;
     private String description;
     private String venue;
+    @NotNull(message = "Event date and time is required")
     @Future(message = "Event date and time must be in the future")
     @Column(nullable = false)
     private java.time.LocalDateTime eventDateTime;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EventStatus status = EventStatus.UPCOMING;
+    @NotNull(message = "Ticket price is required")
     @DecimalMin(value = "0.01", message = "Ticket price must be greater than zero")
     @Column(nullable = false, precision = 10, scale = 2)
     private java.math.BigDecimal ticketPrice;
-    @Min(value = 1, message = "Total seats must be at least 1")
+    @Positive(message = "Total seats must be greater than zero")
     @Column(nullable = false)
     private int totalSeats;
+    @Min(value = 0, message = "Available seats cannot be negative")
     @Column(nullable = false)
     private int availableSeats;
 
@@ -120,9 +125,6 @@ public int getTotalSeats() {
     return totalSeats;
 }
 
-public void setTotalSeats(int totalSeats) {
-    this.totalSeats = totalSeats;
-}
 
 public void setAvailableSeats(int availableSeats) {
     this.availableSeats = availableSeats;
@@ -137,6 +139,17 @@ public void setStatus(EventStatus status) {
     this.status = status;
 }
 
+public void addSeats(int additionalSeats) {
+
+    if (additionalSeats < 1) {
+        throw new IllegalArgumentException(
+                "Additional seats must be at least 1"
+        );
+    }
+
+    this.totalSeats += additionalSeats;
+    this.availableSeats += additionalSeats;
+}
 
 public void bookSeats(int ticketCount) {
 

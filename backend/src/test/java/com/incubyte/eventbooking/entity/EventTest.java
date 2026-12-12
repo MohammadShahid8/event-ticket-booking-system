@@ -88,10 +88,15 @@ void shouldNotReduceSeatsWhenBookingFails() {
 
 @Test
 void shouldStoreTotalSeatsAndAvailableSeats() {
-    Event event = new Event();
-
-    event.setTotalSeats(100);
-    event.setAvailableSeats(100);
+    Event event = new Event(
+            "Java Conference",
+            "JAVA-104",
+            "Java Developer Conference",
+            "Delhi",
+            java.time.LocalDateTime.now().plusDays(10),
+            new java.math.BigDecimal("500.00"),
+            100
+    );
 
     assertEquals(100, event.getTotalSeats());
     assertEquals(100, event.getAvailableSeats());
@@ -192,5 +197,70 @@ void shouldHaveUpcomingStatusByDefault() {
 
     assertEquals(EventStatus.UPCOMING, event.getStatus());
 }
+
+@Test
+void shouldIncreaseTotalAndAvailableSeatsWhenAdditionalSeatsAreAdded() {
+    Event event = new Event(
+            "Java Conference",
+            "JAVA-101",
+            "Java Developer Conference",
+            "Delhi",
+            java.time.LocalDateTime.now().plusDays(10),
+            new java.math.BigDecimal("500.00"),
+            10
+    );
+
+    event.bookSeats(3);
+
+    event.addSeats(5);
+
+    assertEquals(15, event.getTotalSeats());
+    assertEquals(12, event.getAvailableSeats());
+}
+
+@Test
+void shouldThrowExceptionWhenAddingZeroSeats() {
+    Event event = new Event(
+            "Java Conference",
+            "JAVA-102",
+            "Java Developer Conference",
+            "Delhi",
+            java.time.LocalDateTime.now().plusDays(10),
+            new java.math.BigDecimal("500.00"),
+            10
+    );
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> event.addSeats(0)
+    );
+
+    assertEquals(10, event.getTotalSeats());
+    assertEquals(10, event.getAvailableSeats());
+}
+
+
+@Test
+void shouldThrowExceptionWhenAddingNegativeSeats() {
+    Event event = new Event(
+            "Java Conference",
+            "JAVA-103",
+            "Java Developer Conference",
+            "Delhi",
+            java.time.LocalDateTime.now().plusDays(10),
+            new java.math.BigDecimal("500.00"),
+            10
+    );
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> event.addSeats(-5)
+    );
+
+    assertEquals(10, event.getTotalSeats());
+    assertEquals(10, event.getAvailableSeats());
+}
+
+
 
 }
