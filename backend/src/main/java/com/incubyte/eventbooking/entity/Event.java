@@ -151,6 +151,24 @@ public void addSeats(int additionalSeats) {
     this.availableSeats += additionalSeats;
 }
 
+
+public void updateTotalSeats(int newTotalSeats) {
+    if (newTotalSeats < 1) {
+        throw new IllegalArgumentException("Total seats must be greater than zero");
+    }
+
+    int bookedSeats = totalSeats - availableSeats;
+
+    if (newTotalSeats < bookedSeats) {
+        throw new IllegalArgumentException(
+                "Total seats cannot be less than already booked seats");
+    }
+
+    totalSeats = newTotalSeats;
+    availableSeats = newTotalSeats - bookedSeats;
+}
+
+
 public void bookSeats(int ticketCount) {
 
     if (ticketCount < 1) {
@@ -174,5 +192,17 @@ public void bookSeats(int ticketCount) {
     public Long getId() {
         return id;
     }
+
+    public void releaseSeats(int seats) {
+    if (seats < 1) {
+        throw new IllegalArgumentException("Seat count must be greater than zero");
+    }
+
+    if (availableSeats + seats > totalSeats) {
+        throw new IllegalArgumentException("Cannot release more seats than were booked");
+    }
+
+    availableSeats += seats;
+}
 
 }
